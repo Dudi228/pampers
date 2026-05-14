@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Обратная связь</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel ="shortcut icon" href = "hamster.jpg">
+    
+</head>
+<body>
+<div class="demo-wrapper">
+
+    <nav class="navbar">
+        <div class="logo-area">
+            <div class="logo">ОБРАТНАЯ СВЯЗЬ</div>
+            <div class="logo-tag">#LowPrioLife</div>
+        </div>
+
+        
+
+        <ul class="nav-menu" id="navMenu">
+        
+            <li class="nav-item">
+                <a href="jopa.html" class="nav-link" style='color:white'>ГЛАВНОЕ МЕНЮ</a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link dropdown-arrow">МЕМЧИКИ ПО ДОТКЕ</a>
+                <div class="dropdown-menu">
+                    <a href="ozv.html">Озвучка</a>
+                    <a href="mems.html">Мемы</a>
+                    <a href ="avtor.html">Смешные фотки</a>
+                </div>
+            </li>
+            <li class="nav-item">
+                <a href="index.html" class="nav-link">ФОРУМ</a>
+            </li>
+            <li class="nav-item">
+                <a href="penis.html" class="nav-link">ОБРАТНАЯ СВЯЗЬ</a>
+            </li>
+        </ul>
+    </nav>
+
+   
+
+   <div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-body">
+                    <h3 class="card-title text-center mb-4">Написать нам</h3>
+                    <form id="feedbackForm">
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Ваша почта (Email)</label>
+                            <input type="email" class="form-control" id="fb-email" placeholder="name@example.com" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="message" class="form-label">Ваше сообщение</label>
+                            <textarea class="form-control" id="fb-message" rows="4" placeholder="Введите текст..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Отправить</button>
+                    </form>
+                    <div id="responseMessage" class="mt-3 text-center" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('feedbackForm').addEventListener('submit', async (e) => {
+    e.preventDefault(); // Чтобы страница не перезагружалась
+
+    const data = {
+        email: document.getElementById('fb-email').value,
+        message: document.getElementById('fb-message').value
+    };
+
+    const responseDiv = document.getElementById('responseMessage');
+
+    try {
+        const response = await fetch('/api/feedback', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+            responseDiv.style.display = 'block';
+            responseDiv.className = 'mt-3 text-center text-success';
+            responseDiv.innerText = '✅ Спасибо! Ваше сообщение отправлено.';
+            document.getElementById('feedbackForm').reset(); // Очистить форму
+        } else {
+            throw new Error(result.error);
+        }
+    } catch (err) {
+        responseDiv.style.display = 'block';
+        responseDiv.className = 'mt-3 text-center text-danger';
+        responseDiv.innerText = '❌ Ошибка при отправке. Попробуйте позже.';
+    }
+});
+</script>
+<footer class="footer">
+    
+    <div class="footer-right">
+        © 2026 Dota 2 Fan Site. Все права защищены.
+    </div>
+</footer>
+</div>
+
+
+</body>
+</html> 

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel ="shortcut icon" href = "hamster.jpg">
+    <title>Просмотр темы</title>
+</head>
+<body class="bg-light">
+    <div class="container mt-5">
+        <a href="/" class="btn btn-secondary mb-3">← Назад к списку</a>
+        <div id="topic-content">
+            </div>
+        <hr>
+        <h5>Комментарии:</h5>
+        <div id="comments-list" class="mb-4"></div>
+        
+        <div class="card p-3">
+            <h6>Оставить комментарий</h6>
+            <input type="text" id="c-author" class="form-control mb-2" placeholder="Ваше имя">
+            <textarea id="c-text" class="form-control mb-2" placeholder="Текст комментария"></textarea>
+            <button onclick="addComment()" class="btn btn-primary">Отправить</button>
+        </div>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const topicId = urlParams.get('id');
+
+        async function loadTopic() {
+            const res = await fetch(`/api/topics/${topicId}`);
+            if (res.status === 404) {
+                document.getElementById('topic-content').innerHTML = "<h3>Тема не найдена</h3>";
+                return;
+            }
+            const data = await res.json();
+            
+            document.getElementById('topic-content').innerHTML = `
+                <h1>${data.topic.title}</h1>
+                <p class="text-muted">Автор: ${data.topic.author}</p>
+                <div class="lead">${data.topic.content}</div>
+            `;
+            
+            document.getElementById('comments-list').innerHTML = data.comments.map(c => `
+    <div class="card mb-2 p-2 shadow-sm">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <strong>${c.author}:</strong>
+                <div>${c.text}</div>
+            </div>
+            <button onclick="deleteComment(${c.id})" class="btn btn-outline-danger btn-sm" style="padding: 0px 5px;">&times;</button>
+        </div>
+    </div>
+`).join('');
+        }
+
+        async function addComment() {
+            const data = {
+                topic_id: topicId,
+                author: document.getElementById('c-author').value,
+                text: document.getElementById('c-text').value
+            };
+            await fetch('/api/comments', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+            location.reload();
+        }
+        async function deleteComment(id) {
+    if (confirm("Удалить этот комментарий?")) {
+        try {
+            const response = await fetch(`/api/comments/${id}`, {
+                method: 'DELETE'
+            });
+            if (response.ok) {
+                location.reload(); // Перезагружаем, чтобы комментарий исчез
+            } else {
+                alert("Ошибка при удалении");
+            }
+        } catch (err) {
+            console.error("Ошибка:", err);
+        }
+    }
+}
+
+        loadTopic();
+    </script>
+</body>
+</html>
